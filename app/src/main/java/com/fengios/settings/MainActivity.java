@@ -22,5 +22,8 @@ public class MainActivity extends Activity {
     catch (Exception e) { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } }
   @JavascriptInterface public void url(String u) { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); }
   @JavascriptInterface public String info() { return Build.MODEL + "|" + Build.MANUFACTURER + "|" + Build.VERSION.RELEASE; }
+  @JavascriptInterface public boolean air() { return android.provider.Settings.Global.getInt(getContentResolver(), "airplane_mode_on", 0) == 1; }
+  @JavascriptInterface public int batt() { return ((BatteryManager) getSystemService(BATTERY_SERVICE)).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY); }
+  protected void onResume() { super.onResume(); w.evaluateJavascript("window.draw&&draw()", null); }
   public void onBackPressed() { w.evaluateJavascript("back()", r -> { if (!"true".equals(r)) finish(); }); }
 }

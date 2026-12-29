@@ -1,63 +1,93 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 :root{--bg:#f2f2f7;--fg:#000;--c:255,255,255;--s:#8a8a8e;--g:.6;--f:17px}
-.dark{--bg:#000;--fg:#fff;--c:44,44,46;--s:#98989f}
-body{margin:0;background:var(--bg);color:var(--fg);font:var(--f) system-ui;padding:12px 16px 100px}
-h1{margin:12px 4px;font-size:2em}
-.grp{background:rgb(var(--c));border-radius:26px;margin:0 0 22px;overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #8883}
-.row:last-child{border:0}.row:active{background:#8882}.row span{flex:1}.row small{color:var(--s);font-size:1em}
+.dark{--bg:#000;--fg:#fff;--c:28,28,30;--s:#98989f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--f) system-ui;padding:8px 18px 110px}
+header{position:sticky;top:0;height:60px;display:grid;place-items:center;z-index:2;font-weight:600}
+h1{font-size:2.1em;margin:0 4px 14px}
+.grp{background:rgb(var(--c));border-radius:26px;margin-bottom:26px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding-left:16px;min-height:54px}
+.row:active{background:#8882}
+.in{flex:1;display:flex;align-items:center;gap:8px;min-height:54px;padding-right:16px;border-top:1px solid #8883}
+.row:first-child .in{border:0}.in b{flex:1;font-weight:inherit}.in small{color:var(--s);font-size:1em}
 i{font-style:normal;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff}
-img,.av{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#999}
-.glass{background:rgba(var(--c),var(--g));backdrop-filter:blur(14px) saturate(190%);border:1px solid #fff5;box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px #fff4,0 8px 30px #0003}
-.solid .glass{background:rgb(var(--c));backdrop-filter:none}
-#back{position:sticky;top:8px;width:44px;height:44px;border-radius:50%;font-size:28px;color:var(--fg)}
-#find{position:fixed;bottom:16px;left:20px;right:20px;border-radius:30px;padding:15px 20px;color:var(--fg);font-size:17px;outline:0}
-#pop{position:fixed;inset:0;background:#0005;display:none;place-items:center}
-#pop>div{width:270px;padding:20px;border-radius:32px}
-#pop input{width:100%;box-sizing:border-box;padding:10px;border-radius:14px;border:0;margin:12px 0}
+.sw{width:62px;height:28px;border-radius:14px;background:#8885;padding:2px}
+.sw:after{content:"";display:block;width:38px;height:24px;border-radius:12px;background:#fff;box-shadow:0 2px 5px #0004;transition:.25s}
+.sw.on{background:#34c759}.sw.on:after{transform:translateX(20px)}
+.av{width:60px;height:60px;border-radius:50%;background:#9ab center/cover}
+.big{width:110px;height:110px;margin:0 auto 10px}
+.mid{text-align:center;padding:16px}.mid small,.pad small{color:var(--s);display:block}.pad{padding:18px}
+.glass{background:rgba(var(--c),var(--g));backdrop-filter:blur(12px) saturate(190%);border:1px solid #fff5;box-shadow:inset 0 1px 1px #fff9,0 8px 30px #0002}
+#bk{position:absolute;left:0;width:46px;height:46px;border-radius:50%;font-size:30px;color:var(--fg)}
+#q{position:fixed;bottom:18px;left:24px;right:24px;border-radius:30px;padding:15px 22px;color:var(--fg);font-size:17px;outline:0}
+.two{display:flex;justify-content:space-around;padding:18px;text-align:center}
+.ph{width:64px;height:130px;border-radius:12px;background:linear-gradient(150deg,#036,#4bd,#eff);margin-bottom:8px}
+.pv{height:260px;border-radius:20px;background:conic-gradient(from 200deg,#f36,#fc3,#3c9,#39f,#93f,#f36);position:relative}
+.pv div{position:absolute;bottom:14px;left:14px;right:14px;border-radius:30px;padding:13px 18px}
+input[type=range]{width:100%;margin-top:24px}
+#pop{position:fixed;inset:0;background:#0005;display:none;place-items:center;z-index:3}
+#pop>div{width:280px;padding:20px;border-radius:32px}
+#pi{width:100%;padding:11px;border-radius:16px;border:0;margin:12px 0;font-size:16px}
 button{font:inherit;border:0}#pop button{width:48%;padding:11px;border-radius:30px}
-input[type=range]{width:100%}
 </style>
-<button id="back" class="glass">‹</button><h1 id="t"></h1><div id="v"></div>
-<input id="find" class="glass" placeholder="Search" oninput="draw()">
+<header><button id="bk" class="glass">‹</button><span id="t"></span></header><h1 id="big">Settings</h1><main id="v"></main>
+<input id="q" class="glass" placeholder="🔍 Search">
 <input id="file" type="file" accept="image/*" hidden>
-<div id="pop"><div class="glass"><b id="pt"></b><input id="pi"><button onclick="pop.style.display='none'">Cancel</button> <button id="ps" style="background:#0a84ff;color:#fff">Save</button></div></div>
+<div id="pop"><div class="glass"><b id="pt"></b><input id="pi"><button id="pc">Cancel</button> <button id="ps" style="background:#0a84ff;color:#fff">Save</button></div></div>
 <script>
-const $=id=>document.getElementById(id), store=(k,d)=>localStorage.getItem(k)??d, put=(k,x)=>{localStorage.setItem(k,x);apply();draw()};
-const dev=(window.A?A.info():"Android|Unknown|?").split("|");
-const sys=a=>()=>A.open("android.settings."+a);
-const nav=p=>()=>{stack.push(p);find.value="";draw();scrollTo(0,0)};
-const edit=(k,title,d)=>()=>{pt.textContent=title;pi.value=store(k,d);pop.style.display="grid";ps.onclick=()=>{put(k,pi.value);pop.style.display="none"}};
-const R=(icon,color,label,tap,val)=>({icon,color,label,tap,val});
-const sw=(label,k)=>R("","",label,()=>put(k,store(k,"0")=="1"?"0":"1"),store(k,"0")=="1"?"🟢 On":"⚪ Off");
-const support=R("♥","#ff2d55","Support Developer",()=>A.url("https://sociabuzz.com/feng_ios/tribe"));
-const P={
-Settings:()=>[["me"],
- [R("✈","#ff9500","Airplane Mode",sys("AIRPLANE_MODE_SETTINGS")),R("📶","#007aff","Wi-Fi",sys("WIFI_SETTINGS")),R("ᛒ","#007aff","Bluetooth",sys("BLUETOOTH_SETTINGS")),R("📡","#34c759","Mobile Service",sys("NETWORK_OPERATOR_SETTINGS")),R("🔋","#34c759","Battery",sys("BATTERY_SAVER_SETTINGS"))],
- [R("⚙","#8e8e93","General",nav("General")),R("♿","#007aff","Accessibility",nav("Accessibility")),R("◐","#5856d6","Appearance",nav("Appearance")),R("☀","#007aff","Display & Brightness",sys("DISPLAY_SETTINGS")),R("🔊","#ff2d55","Sounds & Haptics",sys("SOUND_SETTINGS")),R("🔔","#ff3b30","Notifications",sys("ALL_APPS_NOTIFICATION_SETTINGS")),R("🌙","#5856d6","Focus",sys("ZEN_MODE_PRIORITY_SETTINGS"))],
- [R("✋","#007aff","Privacy & Security",sys("PRIVACY_SETTINGS")),R("🔒","#ff3b30","Face ID & Passcode",sys("SECURITY_SETTINGS")),R("▦","#5856d6","Apps",sys("APPLICATION_SETTINGS"))],
- [R("F","#000","Developer",null,"Feng iOS on Droid"),support]],
-General:()=>[[R("ℹ","#8e8e93","About",nav("About")),R("⟳","#8e8e93","Software Update",nav("Software Update"))],
- [R("▤","#8e8e93","Storage",sys("INTERNAL_STORAGE_SETTINGS")),R("🕒","#007aff","Date & Time",sys("DATE_SETTINGS")),R("⌨","#8e8e93","Keyboard",sys("INPUT_METHOD_SETTINGS")),R("🌐","#007aff","Language & Region",sys("LOCALE_SETTINGS"))]],
-About:()=>[[["name","Name","Feng's iPhone"],["model","Model Name",dev[0]],["maker","Manufacturer",dev[1]]].map(([k,l,d])=>R("","",l,edit(k,l,d),store(k,d))).concat(R("","","iOS Version",null,"27.3"),R("","","Android Version",null,dev[2]))],
-"Software Update":()=>[[R("27","#111","iOS 27.3",null,"Tampilan saja")]],
-Accessibility:()=>[[sw("Reduce Transparency","solid"),sw("Bold Text","bold"),sw("Larger Text","big")],[R("","","Fitur aksesibilitas Android",sys("ACCESSIBILITY_SETTINGS"))]],
-Appearance:()=>[["slider"],[sw("Dark Mode","dark")]],
-"Apple Account":()=>[["me"],[R("","","Ubah Nama",edit("user","Nama","Feng")),R("","","Ganti Foto",()=>file.click())],[R("☁","#32ade6","iCloud",null,"Lokal")],[support]]};
+const $=id=>document.getElementById(id);
+const get=(k,d)=>localStorage.getItem(k)??d, on=k=>get(k,"0")=="1";
+const put=(k,x)=>{localStorage.setItem(k,x);apply();draw()};
+const N=window.A;
+const dev=(N?N.info():"Android|Unknown|?").split("|");
 let stack=["Settings"];
+const sys=a=>()=>N&&N.open("android.settings."+a);
+const go=p=>()=>{stack.push(p);$("q").value="";draw();scrollTo(0,0)};
+const ask=(k,title,d)=>()=>{$("pt").textContent=title;$("pi").value=get(k,d);$("pop").style.display="grid";$("ps").onclick=()=>{put(k,$("pi").value);$("pop").style.display="none"}};
+const R=(l,tap,i,c,val)=>({l,tap,i,c,val});
+const S=(l,k)=>({l,on:on(k),tap:()=>put(k,on(k)?"0":"1")});
+const box=(html,tap)=>({html,tap});
+const help=()=>A_url("https://sociabuzz.com/feng_ios/tribe");
+function A_url(u){N&&N.url(u)}
+const sup=()=>R("Support Developer",help,"♥","#ff2d55");
+const avatar=cls=>`<div class="av ${cls}" style="${get("pic","")?`background-image:url(${get("pic","")})`:""}"></div>`;
+const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const head=(icon,title,text)=>[box(`<div class="mid"><i style="background:#8e8e93;margin:auto;width:60px;height:60px;font-size:34px;border-radius:15px">${icon}</i><h3>${title}</h3><small>${text}</small></div>`)];
+const P={
+Settings:()=>[
+ [box(`<div class="row">${avatar("")}<div class="in" style="border:0"><b>${esc(get("user","Feng"))}<br><small style="font-size:.75em">Apple Account, iCloud, and more</small></b><small>›</small></div></div>`,go("Apple Account"))],
+ [{l:"Airplane Mode",i:"✈",c:"#ff9500",on:N?N.air():false,tap:sys("AIRPLANE_MODE_SETTINGS")},R("Wi-Fi",sys("WIFI_SETTINGS"),"📶","#007aff"),R("Bluetooth",sys("BLUETOOTH_SETTINGS"),"ᛒ","#007aff"),R("Cellular",sys("NETWORK_OPERATOR_SETTINGS"),"📡","#34c759"),R("Battery",go("Battery"),"🔋","#34c759"),R("VPN",sys("VPN_SETTINGS"),"🌐","#007aff")],
+ [R("General",go("General"),"⚙","#8e8e93"),R("Accessibility",go("Accessibility"),"♿","#007aff"),R("Appearance",go("Appearance"),"◐","#000"),R("Display & Brightness",sys("DISPLAY_SETTINGS"),"☀","#007aff"),R("Sounds & Haptics",sys("SOUND_SETTINGS"),"🔊","#ff2d55"),R("Notifications",sys("ALL_APPS_NOTIFICATION_SETTINGS"),"🔔","#ff3b30"),R("Focus",sys("ZEN_MODE_PRIORITY_SETTINGS"),"🌙","#5856d6")],
+ [R("Privacy & Security",sys("PRIVACY_SETTINGS"),"✋","#007aff"),R("Passcode",sys("SECURITY_SETTINGS"),"🔒","#ff3b30"),R("Apps",sys("APPLICATION_SETTINGS"),"▦","#5856d6")],
+ [R("Developer",null,"F","#000","Feng iOS on Droid"),sup()]],
+General:()=>[head("⚙","General","Manage your overall setup and preferences."),
+ [R("About",go("About"),"ℹ","#8e8e93"),R("Software Update",go("Software Update"),"⟳","#8e8e93"),R("Storage",sys("INTERNAL_STORAGE_SETTINGS"),"▤","#8e8e93")],
+ [R("Date & Time",sys("DATE_SETTINGS"),"🕒","#007aff"),R("Keyboard",sys("INPUT_METHOD_SETTINGS"),"⌨","#8e8e93"),R("Language & Region",sys("LOCALE_SETTINGS"),"🌐","#007aff")]],
+About:()=>[[["name","Name","Feng's iPhone"],["model","Model Name",dev[0]],["maker","Manufacturer",dev[1]]].map(([k,l,d])=>R(l,ask(k,l,d),0,0,get(k,d))).concat(R("iOS Version",null,0,0,"27.3"),R("Android Version",null,0,0,dev[2]))],
+"Software Update":()=>[head("⟳","iOS 27.3","Tampilan saja, bukan update sistem.")],
+Battery:()=>{const b=N?N.batt():50;return[[box(`<div class="pad"><h1>${b}%</h1><div style="height:10px;border-radius:5px;background:#8884"><div style="height:10px;border-radius:5px;background:#34c759;width:${b}%"></div></div></div>`)],[R("View All Battery Usage",()=>N&&N.open("android.intent.action.POWER_USAGE_SUMMARY"))]]},
+Accessibility:()=>[[S("Reduce Transparency","solid"),S("Bold Text","bold"),S("Larger Text","large")],[R("Fitur aksesibilitas Android",sys("ACCESSIBILITY_SETTINGS"))]],
+Appearance:()=>[[box(`<div class="two">${["Light","Dark"].map((n,i)=>`<div data-d="${i}"><div class="ph" style="${i?"filter:brightness(.6)":""}"></div>${n}<br>${on("dark")==!!i?"🔵":"⚪"}</div>`).join("")}</div>`,e=>{const d=e.target.closest("[data-d]");d&&put("dark",d.dataset.d)})],
+ [R("Liquid Glass",go("Liquid Glass"),0,0,get("glass",.6)<.45?"Clear":get("glass",.6)>.75?"More Tinted":"Default")],[S("Larger Text","large"),S("Bold Text","bold")]],
+"Liquid Glass":()=>[[box(`<div class="pad"><div class="pv"><div class="glass">🔍 Search</div></div><input type="range" min=".1" max=".95" step=".05" value="${get("glass",.6)}" oninput="localStorage.setItem('glass',value);apply()"><small>Clear lebih transparan, tinted lebih pekat.</small></div>`)]],
+"Apple Account":()=>[[box(`<div class="mid">${avatar("big")}<h2>${esc(get("user","Feng"))}</h2><small>${esc(get("mail","Profil lokal"))}</small></div>`,()=>$("file").click())],
+ [R("Nama",ask("user","Nama","Feng"),"👤","#8e8e93"),R("Email tampilan",ask("mail","Email tampilan",""),"✉","#8e8e93"),R("Ganti Foto",()=>$("file").click(),"📷","#8e8e93")],
+ [R("iCloud",null,"☁","#32ade6","Lokal")],[sup()],[R(dev[0],go("About"),"📱","#000","HP ini")]]};
 function el(tag,cls,parent){const e=document.createElement(tag);e.className=cls;parent.append(e);return e}
-function row(g,r){const d=el("div","row",g);if(r.icon){const i=el("i","",d);i.textContent=r.icon;i.style.background=r.color}el("span","",d).textContent=r.label;el("small","",d).textContent=(r.val??"")+(r.tap?" ›":"");d.onclick=r.tap}
-function draw(){const page=stack.at(-1),q=find.value.toLowerCase();t.textContent=page;$("back").style.visibility=stack.length>1?"visible":"hidden";v.textContent="";
+function row(g,r){if("html" in r){const d=el("div","",g);d.innerHTML=r.html;d.onclick=r.tap;return}
+ const d=el("div","row",g);if(r.i){const i=el("i","",d);i.textContent=r.i;i.style.background=r.c}
+ const n=el("div","in",d);el("b","",n).textContent=r.l;
+ if("on" in r)el("span","sw"+(r.on?" on":""),n);else el("small","",n).textContent=(r.val??"")+(r.tap?" ›":"");
+ d.onclick=r.tap}
+function draw(){const page=stack.at(-1),find=$("q").value.toLowerCase(),root=stack.length==1;
+ $("t").textContent=root?"":page;$("bk").style.display=root?"none":"block";$("big").style.display=root?"block":"none";$("v").textContent="";
  let groups=P[page]();
- if(q)groups=[Object.keys(P).flatMap(k=>P[k]().flat()).filter(r=>r.label&&r.label.toLowerCase().includes(q))];
- for(const list of groups){const g=el("div","grp",v);
-  if(list[0]=="me"){const d=el("div","row",g),pic=store("pic","");const a=el(pic?"img":"div","av",d);if(pic)a.src=pic;el("span","",d).textContent=store("user","Feng");el("small","",d).textContent="Apple Account ›";d.onclick=page=="Settings"?nav("Apple Account"):null}
-  else if(list[0]=="slider"){const d=el("div","row",g),s=el("span","",d);s.textContent="Liquid Glass: bening ↔ pekat";const r=el("input","",s);r.type="range";r.min=.1;r.max=.95;r.step=.05;r.value=store("glass",.6);r.oninput=()=>{localStorage.setItem("glass",r.value);apply()}}
-  else list.forEach(r=>row(g,r))}}
-function apply(){const h=document.documentElement;["dark","solid"].forEach(k=>h.classList.toggle(k,store(k,"0")=="1"));h.style.setProperty("--g",store("glass",.6));h.style.setProperty("--f",store("big","0")=="1"?"20px":"17px");document.body.style.fontWeight=store("bold","0")=="1"?600:400}
-function back(){if(pop.style.display=="grid"){pop.style.display="none";return true}if(stack.length>1){stack.pop();draw();return true}return false}
-$("back").onclick=back;
-file.onchange=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=200;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,200,200);put("pic",c.toDataURL("image/jpeg"))};im.src=URL.createObjectURL(file.files[0])};
+ if(find)groups=[Object.keys(P).flatMap(k=>P[k]().flat()).filter(r=>r.l&&r.l.toLowerCase().includes(find))];
+ for(const list of groups){const g=el("div","grp",$("v"));list.forEach(r=>row(g,r))}}
+function apply(){const h=document.documentElement;["dark","solid"].forEach(k=>h.classList.toggle(k,on(k)));h.style.setProperty("--g",on("solid")?1:get("glass",.6));h.style.setProperty("--f",on("large")?"20px":"17px");document.body.style.fontWeight=on("bold")?600:400}
+function back(){if($("pop").style.display=="grid"){$("pop").style.display="none";return true}if(stack.length>1){stack.pop();draw();return true}return false}
+$("bk").onclick=back;$("pc").onclick=back;$("q").oninput=draw;
+$("file").onchange=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,240,240);put("pic",c.toDataURL("image/jpeg"))};im.src=URL.createObjectURL($("file").files[0])};
 apply();draw();
 </script>
